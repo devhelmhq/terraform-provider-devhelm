@@ -188,7 +188,7 @@ func (r *ResourceGroupResource) buildRequest(ctx context.Context, plan *Resource
 		AlertPolicyId:            alertPolicyID,
 		DefaultFrequency:         int32PtrOrNil(plan.DefaultFrequency),
 		DefaultRegions:           stringSliceToPtr(plan.DefaultRegions),
-		DefaultAlertChannels:     channels,
+		AlertChannelIds:          channels,
 		DefaultEnvironmentId:     envID,
 		DefaultRetryStrategy:     retry,
 		HealthThresholdType:      typedStringPtrOrNil[generated.CreateResourceGroupRequestHealthThresholdType](plan.HealthThresholdType),
@@ -228,7 +228,7 @@ func (r *ResourceGroupResource) buildUpdateRequest(ctx context.Context, plan *Re
 		AlertPolicyId:        alertPolicyID,
 		DefaultFrequency:     int32PtrOrNil(plan.DefaultFrequency),
 		DefaultRegions:       stringSliceToPtr(plan.DefaultRegions),
-		DefaultAlertChannels: channels,
+		AlertChannelIds:      channels,
 		DefaultEnvironmentId: envID,
 		// API contract: null clears, missing-from-payload preserves. We
 		// always emit (config is the source of truth), so a removed-from-HCL
@@ -262,7 +262,11 @@ func (r *ResourceGroupResource) mapToState(ctx context.Context, model *ResourceG
 	model.RecoveryCooldownMinutes = int32Value(dto.RecoveryCooldownMinutes)
 
 	model.DefaultRegions = ptrStringSliceToList(ctx, dto.DefaultRegions)
-	model.DefaultAlertChannels = ptrUUIDSliceToList(ctx, dto.DefaultAlertChannels)
+	channelIDs := dto.AlertChannelIds
+	if channelIDs == nil {
+		channelIDs = dto.DefaultAlertChannels
+	}
+	model.DefaultAlertChannels = ptrUUIDSliceToList(ctx, channelIDs)
 	var d diag.Diagnostics
 	model.DefaultRetryStrategy, d = retryStrategyObjectFromDto(ctx, dto.DefaultRetryStrategy)
 	diags.Append(d...)

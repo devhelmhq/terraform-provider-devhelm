@@ -43,6 +43,7 @@ resource "devhelm_dependency" "aws_us_east_ec2" {
 
 ### Optional
 
+- `alert_channel_ids` (List of String) Alert channel IDs notified for this dependency's incidents. Omit to leave the current channels; set [] to clear
 - `alert_sensitivity` (String) Alert sensitivity: ALL, INCIDENTS_ONLY, or MAJOR_ONLY (default: ALL, computed by the API)
 - `component_id` (String) Specific component ID to monitor within the service (changes force subscription replacement)
 

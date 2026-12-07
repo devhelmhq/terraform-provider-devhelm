@@ -221,6 +221,9 @@ func TestSchemaVsDTO_Audit(t *testing.T) {
 			name:     "resource_group_create",
 			resource: &ResourceGroupResource{},
 			dto:      generated.CreateResourceGroupRequest{},
+			dtoAliases: map[string]string{
+				"alert_channel_ids": "default_alert_channels",
+			},
 			allowed: map[string]string{
 				"managed_by": "Hardcoded to TERRAFORM by the provider; not a user-facing knob.",
 			},
@@ -229,6 +232,9 @@ func TestSchemaVsDTO_Audit(t *testing.T) {
 			name:     "resource_group_update",
 			resource: &ResourceGroupResource{},
 			dto:      generated.UpdateResourceGroupRequest{},
+			dtoAliases: map[string]string{
+				"alert_channel_ids": "default_alert_channels",
+			},
 			allowed: map[string]string{
 				"managed_by": "Hardcoded to TERRAFORM by the provider; not a user-facing knob.",
 			},
