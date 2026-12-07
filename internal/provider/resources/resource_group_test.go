@@ -75,8 +75,8 @@ func TestResourceGroup_BuildRequest_PopulatesEveryField(t *testing.T) {
 	if body.DefaultRegions == nil || len(*body.DefaultRegions) != 1 {
 		t.Errorf("DefaultRegions = %v", body.DefaultRegions)
 	}
-	if body.DefaultAlertChannels == nil || len(*body.DefaultAlertChannels) != 1 {
-		t.Errorf("DefaultAlertChannels = %v", body.DefaultAlertChannels)
+	if body.AlertChannelIds == nil || len(*body.AlertChannelIds) != 1 {
+		t.Errorf("AlertChannelIds = %v", body.AlertChannelIds)
 	}
 	if body.DefaultEnvironmentId == nil {
 		t.Error("DefaultEnvironmentId nil")
@@ -174,8 +174,8 @@ func TestResourceGroup_BuildUpdateRequest_PopulatesEveryField(t *testing.T) {
 	if body.DefaultRegions == nil || len(*body.DefaultRegions) != 1 {
 		t.Errorf("DefaultRegions = %v", body.DefaultRegions)
 	}
-	if body.DefaultAlertChannels == nil || len(*body.DefaultAlertChannels) != 1 {
-		t.Errorf("DefaultAlertChannels = %v", body.DefaultAlertChannels)
+	if body.AlertChannelIds == nil || len(*body.AlertChannelIds) != 1 {
+		t.Errorf("AlertChannelIds = %v", body.AlertChannelIds)
 	}
 	if body.DefaultEnvironmentId == nil {
 		t.Error("DefaultEnvironmentId nil")

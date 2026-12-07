@@ -7,13 +7,16 @@ import (
 	"github.com/devhelmhq/terraform-provider-devhelm/internal/api"
 	"github.com/devhelmhq/terraform-provider-devhelm/internal/generated"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
 var (
@@ -31,6 +34,7 @@ type DependencyResourceModel struct {
 	ServiceName      types.String `tfsdk:"service_name"`
 	AlertSensitivity types.String `tfsdk:"alert_sensitivity"`
 	ComponentID      types.String `tfsdk:"component_id"`
+	AlertChannelIds  types.List   `tfsdk:"alert_channel_ids"`
 }
 
 func NewDependencyResource() resource.Resource {
@@ -64,6 +68,11 @@ func (r *DependencyResource) Schema(_ context.Context, _ resource.SchemaRequest,
 					stringvalidator.OneOf(api.AlertSensitivities...),
 				},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+			},
+			"alert_channel_ids": schema.ListAttribute{
+				Optional: true, Computed: true, ElementType: types.StringType,
+				Description:   "Alert channel IDs notified for this dependency's incidents. Omit to leave the current channels; set [] to clear",
+				PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()},
 			},
 			"component_id": schema.StringAttribute{
 				Optional:    true,
@@ -100,7 +109,13 @@ func (r *DependencyResource) Create(ctx context.Context, req resource.CreateRequ
 		resp.Diagnostics.AddError("Invalid component_id", err.Error())
 		return
 	}
+	channels, err := uuidSliceFromStringListChecked(plan.AlertChannelIds, "alert_channel_ids")
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid alert_channel_ids", err.Error())
+		return
+	}
 	body := generated.ServiceSubscribeRequest{
+		AlertChannelIds:  channels,
 		AlertSensitivity: stringPtrOrNil(plan.AlertSensitivity),
 		ComponentId:      componentID,
 	}
@@ -119,6 +134,7 @@ func (r *DependencyResource) Create(ctx context.Context, req resource.CreateRequ
 	plan.ServiceName = types.StringValue(sub.Name)
 	plan.AlertSensitivity = types.StringValue(string(sub.AlertSensitivity))
 	plan.ComponentID = uuidPtrValue(sub.ComponentId)
+	plan.AlertChannelIds = dependencyChannels(ctx, plan.AlertChannelIds, sub.AlertChannelIds)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -143,6 +159,7 @@ func (r *DependencyResource) Read(ctx context.Context, req resource.ReadRequest,
 	state.ServiceName = types.StringValue(sub.Name)
 	state.AlertSensitivity = types.StringValue(string(sub.AlertSensitivity))
 	state.ComponentID = uuidPtrValue(sub.ComponentId)
+	state.AlertChannelIds = dependencyChannels(ctx, state.AlertChannelIds, sub.AlertChannelIds)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -172,6 +189,29 @@ func (r *DependencyResource) Update(ctx context.Context, req resource.UpdateRequ
 			api.AddAPIError(&resp.Diagnostics, "update alert sensitivity", err, path.Root("name"))
 			return
 		}
+	}
+
+	if !plan.AlertChannelIds.IsUnknown() && !plan.AlertChannelIds.Equal(state.AlertChannelIds) {
+		channels, err := uuidSliceFromStringListChecked(plan.AlertChannelIds, "alert_channel_ids")
+		if err != nil {
+			resp.Diagnostics.AddError("Invalid alert_channel_ids", err.Error())
+			return
+		}
+		if channels == nil {
+			channels = &[]openapi_types.UUID{}
+		}
+		sub, err := api.Patch[generated.ServiceSubscriptionDto](
+			ctx, r.client,
+			api.ServiceSubscriptionPath(state.ID.ValueString()),
+			generated.UpdateServiceSubscriptionRequest{AlertChannelIds: channels},
+		)
+		if err != nil {
+			api.AddAPIError(&resp.Diagnostics, "update alert channels", err, path.Root("alert_channel_ids"))
+			return
+		}
+		plan.AlertChannelIds = dependencyChannels(ctx, plan.AlertChannelIds, sub.AlertChannelIds)
+	} else if plan.AlertChannelIds.IsUnknown() {
+		plan.AlertChannelIds = state.AlertChannelIds
 	}
 
 	plan.ID = state.ID
@@ -216,4 +256,13 @@ func (r *DependencyResource) ImportState(ctx context.Context, req resource.Impor
 	}
 
 	resp.Diagnostics.AddError("Dependency not found", fmt.Sprintf("No service subscription found with slug or ID %q", req.ID))
+}
+
+// dependencyChannels maps the API's channel list to state. An empty list stays
+// [] when the config said [], and null otherwise, so neither form shows drift.
+func dependencyChannels(ctx context.Context, prior types.List, ids *[]openapi_types.UUID) types.List {
+	if (ids == nil || len(*ids) == 0) && !prior.IsNull() && !prior.IsUnknown() && len(prior.Elements()) == 0 {
+		return types.ListValueMust(types.StringType, []attr.Value{})
+	}
+	return ptrUUIDSliceToList(ctx, ids)
 }

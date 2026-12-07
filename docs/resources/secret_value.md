@@ -33,11 +33,9 @@ resource "devhelm_secret_value" "card_token_production" {
 
 ### Required
 
-> **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
-
 - `environment_id` (String) Environment that receives this value
 - `key` (String) Secret key, e.g. devhelm_secret.card_token.key
-- `value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Secret value for this environment; write-only, never stored in state
+- `value` (String, Sensitive) Secret value for this environment; write-only, never stored in state
 
 ### Optional
 
