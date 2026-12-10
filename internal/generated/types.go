@@ -5357,7 +5357,7 @@ type CodeCheckStep struct {
 	Status string `json:"status"`
 }
 
-// CodeSource Advisory source location. Untrusted, and unknown when omitted
+// CodeSource Advisory source location. Unknown when omitted
 type CodeSource struct {
 	// Branch Branch that produced this code
 	Branch *string `json:"branch,omitempty"`
@@ -5570,6 +5570,9 @@ type ConsoleLineDto struct {
 // CreateAlertChannelRequest defines model for CreateAlertChannelRequest.
 type CreateAlertChannelRequest struct {
 	Config CreateAlertChannelRequest_Config `json:"config"`
+
+	// Enabled Whether this channel is enabled and receives alerts (default: true)
+	Enabled *bool `json:"enabled,omitempty"`
 
 	// ManagedBy Source creating this channel: DASHBOARD, GIT, TERRAFORM, MCP or API (CLI = GIT until 2027-01-31). Defaults to API when omitted.
 	ManagedBy *CreateAlertChannelRequestManagedBy `json:"managedBy,omitempty"`
@@ -7209,6 +7212,9 @@ type ErrorResponse struct {
 	// Required Missing scope, secret key, or other required value
 	Required *string `json:"required,omitempty"`
 
+	// RequiredPlan Tier key of the cheapest plan that lifts this limit
+	RequiredPlan *string `json:"requiredPlan,omitempty"`
+
 	// ResetsAt When this quota window resumes (ISO-8601)
 	ResetsAt *string `json:"resetsAt,omitempty"`
 
@@ -8701,7 +8707,7 @@ type Meter struct {
 	Used int64 `json:"used"`
 }
 
-// MonitorAssertionDto defines model for MonitorAssertionDto.
+// MonitorAssertionDto Assertions evaluated against each check result; null on list responses
 type MonitorAssertionDto struct {
 	AssertionType string                     `json:"assertionType"`
 	Config        MonitorAssertionDto_Config `json:"config"`
@@ -8715,7 +8721,7 @@ type MonitorAssertionDto_Config struct {
 	union json.RawMessage
 }
 
-// MonitorAuthConfig New authentication configuration (full replacement)
+// MonitorAuthConfig Authentication config; populated on single-monitor responses
 type MonitorAuthConfig struct {
 	union json.RawMessage
 }
@@ -10835,8 +10841,10 @@ type ResponseTimeWarnAssertionType string
 // RestorableBinding Status-page binding retained while a monitor is trashed
 type RestorableBinding struct {
 	// Component Saved component configuration
-	Component  StatusPageBindingSnapshot `json:"component"`
-	StatusPage StatusPageDto             `json:"statusPage"`
+	Component StatusPageBindingSnapshot `json:"component"`
+
+	// StatusPage The status page, for status page rows
+	StatusPage StatusPageDto `json:"statusPage"`
 }
 
 // RestoreMonitorRequest defines model for RestoreMonitorRequest.
@@ -11491,7 +11499,7 @@ type RunExecutionDto struct {
 	// RequiredCapabilities Capabilities required by this image
 	RequiredCapabilities []string `json:"requiredCapabilities"`
 
-	// Runtime Deprecated workspace runtime default
+	// Runtime Runtime profile containing this image
 	Runtime RuntimeProfileDto `json:"runtime"`
 }
 
@@ -11838,7 +11846,7 @@ type RunnerRegionStatusesDto struct {
 	Regions []RunnerRegionStatusDto `json:"regions"`
 }
 
-// RuntimeProfileDto Deprecated workspace runtime default
+// RuntimeProfileDto Runtime profile containing this image
 type RuntimeProfileDto struct {
 	// AvailableAt When this runtime became available
 	AvailableAt *time.Time                 `json:"availableAt,omitempty"`
@@ -12010,7 +12018,7 @@ type SecretUsageDto struct {
 
 // SecretValueStampDto Change metadata for the requested environment value
 type SecretValueStampDto struct {
-	// Environment Environment containing this value
+	// Environment Environment associated with this monitor; null when unassigned
 	Environment Summary `json:"environment"`
 
 	// UpdatedAt When this environment value was last written
@@ -12677,6 +12685,7 @@ type SingleValueResponseMaintenanceWindowDto struct {
 
 // SingleValueResponseMonitorAssertionDto defines model for SingleValueResponseMonitorAssertionDto.
 type SingleValueResponseMonitorAssertionDto struct {
+	// Data Assertions evaluated against each check result; null on list responses
 	Data MonitorAssertionDto `json:"data"`
 }
 
@@ -12942,7 +12951,7 @@ type SingleValueResponseRunnerRegionStatusesDto struct {
 
 // SingleValueResponseRuntimeProfileDto defines model for SingleValueResponseRuntimeProfileDto.
 type SingleValueResponseRuntimeProfileDto struct {
-	// Data Deprecated workspace runtime default
+	// Data Runtime profile containing this image
 	Data RuntimeProfileDto `json:"data"`
 }
 
@@ -13071,11 +13080,13 @@ type SingleValueResponseStatusPageComponentGroupDto struct {
 
 // SingleValueResponseStatusPageCustomDomainDto defines model for SingleValueResponseStatusPageCustomDomainDto.
 type SingleValueResponseStatusPageCustomDomainDto struct {
+	// Data The custom domain, for domain rows
 	Data StatusPageCustomDomainDto `json:"data"`
 }
 
 // SingleValueResponseStatusPageDto defines model for SingleValueResponseStatusPageDto.
 type SingleValueResponseStatusPageDto struct {
+	// Data The status page, for status page rows
 	Data StatusPageDto `json:"data"`
 }
 
@@ -13694,7 +13705,7 @@ type StatusPageBoundComponentDto struct {
 	StatusPageName string `json:"statusPageName"`
 }
 
-// StatusPageBranding Updated branding configuration; null preserves current
+// StatusPageBranding defines model for StatusPageBranding.
 type StatusPageBranding struct {
 	// BorderColor Card border color as hex, e.g. #E4E4E7
 	BorderColor *string `json:"borderColor,omitempty"`
@@ -13812,7 +13823,7 @@ type StatusPageComponentGroupDto struct {
 	UpdatedAt    time.Time          `json:"updatedAt"`
 }
 
-// StatusPageCustomDomainDto defines model for StatusPageCustomDomainDto.
+// StatusPageCustomDomainDto The custom domain, for domain rows
 type StatusPageCustomDomainDto struct {
 	CfCustomHostnameId      *string            `json:"cfCustomHostnameId,omitempty"`
 	CfSslStatus             *string            `json:"cfSslStatus,omitempty"`
@@ -13830,9 +13841,8 @@ type StatusPageCustomDomainDto struct {
 	VerifiedAt              *time.Time         `json:"verifiedAt,omitempty"`
 }
 
-// StatusPageDto defines model for StatusPageDto.
+// StatusPageDto The status page, for status page rows
 type StatusPageDto struct {
-	// Branding Updated branding configuration; null preserves current
 	Branding       StatusPageBranding `json:"branding"`
 	ComponentCount *int32             `json:"componentCount,omitempty"`
 	CreatedAt      time.Time          `json:"createdAt"`
@@ -14536,7 +14546,7 @@ type StatusPageVisibilityChangePreviewDto struct {
 // StreamingResponseBody defines model for StreamingResponseBody.
 type StreamingResponseBody = json.RawMessage
 
-// Summary Environment containing this value
+// Summary Environment associated with this monitor; null when unassigned
 type Summary struct {
 	Id   openapi_types.UUID `json:"id"`
 	Name string             `json:"name"`
