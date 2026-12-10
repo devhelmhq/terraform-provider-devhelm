@@ -17126,8 +17126,8 @@ type List23Params struct {
 	XDevHelmClient *string `json:"X-DevHelm-Client,omitempty"`
 }
 
-// Get14Params defines parameters for Get14.
-type Get14Params struct {
+// Get15Params defines parameters for Get15.
+type Get15Params struct {
 	// XDevHelmClient Calling surface and version, e.g. cli/1.4.0 or sdk-js/2.0.0
 	XDevHelmClient *string `json:"X-DevHelm-Client,omitempty"`
 }
@@ -19001,8 +19001,8 @@ type RemoveMember1Params struct {
 	XDevHelmClient *string `json:"X-DevHelm-Client,omitempty"`
 }
 
-// Get13Params defines parameters for Get13.
-type Get13Params struct {
+// Get14Params defines parameters for Get14.
+type Get14Params struct {
 	// XDevHelmClient Calling surface and version, e.g. cli/1.4.0 or sdk-js/2.0.0
 	XDevHelmClient *string `json:"X-DevHelm-Client,omitempty"`
 }
@@ -20883,8 +20883,8 @@ type List17Params struct {
 	XDevHelmClient *string `json:"X-DevHelm-Client,omitempty"`
 }
 
-// Get12Params defines parameters for Get12.
-type Get12Params struct {
+// Get13Params defines parameters for Get13.
+type Get13Params struct {
 	// XDevHelmClient Calling surface and version, e.g. cli/1.4.0 or sdk-js/2.0.0
 	XDevHelmClient *string `json:"X-DevHelm-Client,omitempty"`
 }
