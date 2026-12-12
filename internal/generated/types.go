@@ -7067,6 +7067,9 @@ type EmailMessageSourceDto struct {
 
 // EntitlementDto A single resolved entitlement for the organization
 type EntitlementDto struct {
+	// AfterTrialValue Value once the trial ends; null when no trial is live
+	AfterTrialValue *int64 `json:"afterTrialValue,omitempty"`
+
 	// DefaultValue Plan-tier default value before overrides
 	DefaultValue int64 `json:"defaultValue"`
 
