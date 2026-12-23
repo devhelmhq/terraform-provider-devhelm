@@ -13775,6 +13775,9 @@ type StatusPageComponentDto struct {
 	MonitorId          *openapi_types.UUID `json:"monitorId,omitempty"`
 	Name               string              `json:"name"`
 
+	// NotMonitored True when the component's monitor is paused, so currentStatus says nothing; absent otherwise
+	NotMonitored *bool `json:"notMonitored,omitempty"`
+
 	// OverrideActor User id who set the override; null for API-key actors or when inactive
 	OverrideActor *int32 `json:"overrideActor,omitempty"`
 
@@ -13818,7 +13821,10 @@ type StatusPageComponentGroupDto struct {
 	DisplayOrder   int32                     `json:"displayOrder"`
 	Id             openapi_types.UUID        `json:"id"`
 	Name           string                    `json:"name"`
-	PageOrder      int32                     `json:"pageOrder"`
+
+	// NotMonitored True when every component in the group is not monitored, so status says nothing; absent otherwise
+	NotMonitored *bool `json:"notMonitored,omitempty"`
+	PageOrder    int32 `json:"pageOrder"`
 
 	// Status Worst current status of the group's components (all of them, including those left out of the page's overall status); OPERATIONAL when the group is empty (default: OPERATIONAL)
 	Status       *string            `json:"status,omitempty"`
@@ -13861,8 +13867,11 @@ type StatusPageDto struct {
 	IncidentMode string             `json:"incidentMode"`
 
 	// ManagedBy Source that created/owns this status page: DASHBOARD, GIT, TERRAFORM, MCP or API. Null on pages created before this attribution column existed.
-	ManagedBy      *string                           `json:"managedBy,omitempty"`
-	Name           string                            `json:"name"`
+	ManagedBy *string `json:"managedBy,omitempty"`
+	Name      string  `json:"name"`
+
+	// NotMonitored True when every component counted in the overall status is not monitored; absent otherwise
+	NotMonitored   *bool                             `json:"notMonitored,omitempty"`
 	OpenIncident   *StatusPageOpenIncidentSummaryDto `json:"openIncident,omitempty"`
 	OrganizationId int32                             `json:"organizationId"`
 	OverallStatus  *string                           `json:"overallStatus,omitempty"`
