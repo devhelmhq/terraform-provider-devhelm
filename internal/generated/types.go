@@ -13956,6 +13956,9 @@ type StatusPageEndUserDto struct {
 	// Id End user identifier
 	Id openapi_types.UUID `json:"id"`
 
+	// InviteSent Whether an invite was ever sent to the person
+	InviteSent *bool `json:"inviteSent,omitempty"`
+
 	// LastSignInAt When the person last signed in; null if never
 	LastSignInAt *time.Time `json:"lastSignInAt,omitempty"`
 
@@ -14545,8 +14548,11 @@ type StatusPageTemplateStage struct {
 
 // StatusPageVisibilityChangePreviewDto defines model for StatusPageVisibilityChangePreviewDto.
 type StatusPageVisibilityChangePreviewDto struct {
-	// ConvertedSubscribers Email subscribers that become invited end users
+	// ConvertedSubscribers Email subscribers that become end users
 	ConvertedSubscribers int32 `json:"convertedSubscribers"`
+
+	// ConvertedWithoutSso Converted subscribers whose email domain no SSO connection signs in
+	ConvertedWithoutSso *int32 `json:"convertedWithoutSso,omitempty"`
 
 	// DroppedUnconfirmed Unconfirmed sign-ups that are dropped
 	DroppedUnconfirmed int32 `json:"droppedUnconfirmed"`
