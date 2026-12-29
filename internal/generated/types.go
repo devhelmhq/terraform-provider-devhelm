@@ -13875,7 +13875,10 @@ type StatusPageDto struct {
 	OpenIncident   *StatusPageOpenIncidentSummaryDto `json:"openIncident,omitempty"`
 	OrganizationId int32                             `json:"organizationId"`
 	OverallStatus  *string                           `json:"overallStatus,omitempty"`
-	Slug           string                            `json:"slug"`
+
+	// SearchIndexingAllowed Whether the page may appear in search; false keeps it hidden whatever noIndex is
+	SearchIndexingAllowed *bool  `json:"searchIndexingAllowed,omitempty"`
+	Slug                  string `json:"slug"`
 
 	// SsoRoutingMode How sign-in reaches SSO connections: EMAIL_DOMAIN or BUTTONS
 	SsoRoutingMode *string `json:"ssoRoutingMode,omitempty"`
